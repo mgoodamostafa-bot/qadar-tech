@@ -1,117 +1,97 @@
-# Qadar Tech - Inventory Management & AI Chatbot System
+# Qadar Tech - نظام إدارة المخازن وبوت الذكاء الاصطناعي
 
-A comprehensive, modern inventory management system integrated with an AI-powered chatbot for WhatsApp and Telegram. 
-
-## Project Architecture
-
-This project is a monorepo containing two main components:
-1. **`inventory-management`**: A modern React web dashboard built with TypeScript, Vite, Tailwind CSS, and Firebase.
-2. **`chatbot-server`**: An Express server built with Node.js and TypeScript, handling WhatsApp (via Baileys) and Telegram integrations, powered by Google's Gemini Generative AI API and Firebase Admin.
+نظام متكامل واحترافي لإدارة المخازن والمبيعات، مدمج مع بوت ذكاء اصطناعي تفاعلي يعمل على تطبيق واتساب (WhatsApp) وتليجرام (Telegram) لتسهيل الاستعلام وإدارة المخزون من خلال المحادثات النصية باللغة الطبيعية.
 
 ---
 
-## 📁 Repository Structure
+## 📁 هيكل المشروع (Project Structure)
 
-```
-inventory-management/
-├── inventory-management/    # Frontend Dashboard (React + TypeScript + Vite)
-│   ├── src/                 # Application source files
-│   ├── cloudflare-worker/   # Optional edge workers
-│   ├── public/              # Static assets
-│   ├── package.json         # Frontend dependencies and scripts
-│   └── vite.config.ts       # Vite bundler configuration
-│
-└── chatbot-server/          # Backend Chatbot Server (Node.js + Express + TS)
-    ├── src/                 # Server source files
-    │   ├── services/        # Chat handlers (WhatsApp, Telegram, Gemini integration)
-    │   └── firebase.ts      # Firebase Admin initialization
-    └── package.json         # Backend dependencies and scripts
-```
+المشروع عبارة عن مستودع متعدد المشاريع (Monorepo) ينقسم إلى جزءين رئيسيين:
+
+1. **`inventory-management`**: لوحة التحكم والموقع الإلكتروني لإدارة المخازن.
+   * مبني باستخدام: **React + TypeScript + Vite + Tailwind CSS + Firebase**.
+2. **`chatbot-server`**: خادم البوت الخاص بالواتساب والتليجرام.
+   * مبني باستخدام: **Node.js + Express + TypeScript + Baileys (WhatsApp Web API) + Telegraf + Google Gemini AI**.
 
 ---
 
-## ✨ Features
+## ✨ المميزات الرئيسية (Key Features)
 
-### 💻 Inventory Management Dashboard
-- **Real-Time Data**: Seamless synchronization with Firebase Firestore.
-- **Analytics & Reporting**: Interactive charts showing stock levels, sales velocity, and low-stock alerts.
-- **Product Management**: Create, read, update, and delete inventory items, print barcodes/QRs, and export data to PDF/Excel.
-- **Modern UI/UX**: Designed with Tailwind CSS and Radix UI components (Shadcn-like styling) featuring responsive layouts.
+### 💻 لوحة تحكم إدارة المخازن (Web Dashboard)
+* **تحديث فوري للبيانات:** متصلة بشكل مباشر ومستمر بقاعدة بيانات Firebase Firestore.
+* **إدارة المبيعات والمشتريات:** تسجيل الفواتير والمبيعات وحساب الديون المتبقية للعملاء والمستحقة للموردين.
+* **التقارير والإحصائيات:** رسوم بيانية تفاعلية تستعرض حجم المبيعات، الأرباح، المنتجات الأكثر مبيعاً، والمنتجات منخفضة الكمية.
+* **إدارة المنتجات والمخزون:** إضافة وتعديل المنتجات، توليد وطباعة الباركود (Barcode) ورموز الاستجابة السريعة (QR Code)، وتصدير التقارير بصيغة PDF و Excel.
+* **واجهة مستخدم عصرية:** متوافقة تماماً مع جميع الشاشات (Responsive Layout) ومصممة بأحدث مكونات Radix UI و Tailwind CSS.
 
-### 🤖 AI Chatbot Server
-- **Multi-Channel**: Supported channels include WhatsApp and Telegram.
-- **Generative AI**: Powered by Google Gemini model to process natural language queries regarding the inventory.
-- **Interactive Queries**:
-  - Ask the chatbot for real-time stock levels (e.g., *"How many items do we have of X?"*).
-  - Register new sales, edit stock counts, or query purchase orders directly from chat.
-- **Seamless WhatsApp Authentication**: Outputs a QR code in the server terminal for quick pairing via WhatsApp Web.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v18+)
-- [PNPM](https://pnpm.io/) or NPM
-- Firebase Project setup
-- Google Gemini API Key
+### 🤖 بوت الذكاء الاصطناعي (AI Chatbot Server)
+* **دعم منصات متعددة:** يعمل البوت بالتوازي على كل من واتساب وتليجرام.
+* **مدعوم بالذكاء الاصطناعي:** يستخدم نموذج Google Gemini لفهم استفساراتك باللغة الطبيعية (مثال: *"كم قطعة متبقية من المنتج X؟"*).
+* **إدارة الأوامر والمبيعات مباشرة من الشات:**
+  * الاستعلام الفوري عن الأسعار وكميات المنتجات في المخازن.
+  * تسجيل عمليات البيع الجديدة أو تعديل المخزون من خلال المحادثة.
+* **ربط سهل وسريع:** يقوم الخادم بطباعة رمز الاستجابة السريعة (QR Code) مباشرة في Terminal لربط حساب واتساب الخاص بك بمسح الرمز (مثل WhatsApp Web).
 
 ---
 
-### 1. Setting Up the Web Dashboard (`/inventory-management`)
+## 🚀 طريقة التشغيل والتهيئة (Getting Started)
 
-1. Navigate to the client directory:
+### المتطلبات الأساسية:
+* مثبت لديك **Node.js** (إصدار 18 فما فوق).
+* مثبت لديك **PNPM** أو **NPM**.
+* حساب ومشروع على منصة **Firebase**.
+* مفتاح واجهة برمجة تطبيقات **Google Gemini API Key**.
+
+---
+
+### 1. تشغيل لوحة التحكم والموقع (`/inventory-management`)
+
+1. اذهب إلى مجلد لوحة التحكم:
    ```bash
    cd inventory-management
    ```
-2. Install dependencies:
+2. قم بتثبيت الحزم المطلوبة:
    ```bash
    pnpm install
    ```
-3. Create your Firebase configuration files.
-4. Run the development server:
+3. قم بتهيئة ملفات Firebase ومفاتيح الربط.
+4. قم بتشغيل خادم التطوير المحلي:
    ```bash
    pnpm dev
    ```
-5. Build for production:
+5. لبناء المشروع للإنتاج:
    ```bash
    pnpm build
    ```
 
 ---
 
-### 2. Setting Up the Chatbot Server (`/chatbot-server`)
+### 2. تشغيل خادم البوت (`/chatbot-server`)
 
-1. Navigate to the server directory:
+1. اذهب إلى مجلد خادم البوت:
    ```bash
    cd chatbot-server
    ```
-2. Install dependencies:
+2. قم بتثبيت الحزم المطلوبة:
    ```bash
    npm install
    ```
-3. Create a `.env` file containing:
+3. قم بإنشاء ملف `.env` في هذا المجلد يحتوي على الآتي:
    ```env
    GEMINI_API_KEY=your_gemini_api_key
    PORT=5000
    ```
-4. Place your Firebase Admin Service Account Key (`serviceAccountKey.json`) in the root of the `chatbot-server` directory.
-5. Start the development server (runs with nodemon and tsx):
+4. ضع ملف مفتاح حساب الخدمة الخاص بـ Firebase (`serviceAccountKey.json`) في الجذر الخاص بمجلد `chatbot-server`.
+5. قم بتشغيل الخادم في بيئة التطوير (يستخدم nodemon للتحديث التلقائي):
    ```bash
    npm run dev
    ```
-6. Link your WhatsApp account by scanning the QR code printed in the console.
+6. قم بمسح الـ QR Code الذي سيظهر في الـ Terminal باستخدام تطبيق واتساب لربط البوت.
 
 ---
 
-## 🛠️ Scripts & Deployment
+## 🛠️ أوامر النشر والتشغيل السريع (Deployment)
 
-### Dashboard (`/inventory-management`)
-- `pnpm dev`: Runs Vite in local development mode.
-- `pnpm build`: Compiles TypeScript and builds the optimized production package.
-- `pnpm deploy-client`: Deploys the static client build.
-- `pnpm deploy-server`: Deploys rules/backend configs.
-
-### Chatbot Server (`/chatbot-server`)
-- `npm run dev`: Starts the chatbot server in hot-reloading development mode.
-- `npm start`: Runs the server directly using `tsx`.
+* لتشغيل خادم الواجهة البرمجية في وضع التطوير: `pnpm dev`
+* لبناء الواجهة للإنتاج: `pnpm build`
+* لأخذ نسخة احتياطية وتصدير البيانات: `pnpm run-script`
