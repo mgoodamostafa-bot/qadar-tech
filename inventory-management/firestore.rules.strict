@@ -1,0 +1,338 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===================================================================
+    // قواعد أمان صارمة — تتطلب مصادقة Firebase Auth
+    // يجب نشر هذه القواعد بعد تفعيل Firebase Authentication في التطبيق
+    // ===================================================================
+
+    // ==================== دوال مساعدة للمصادقة والصلاحيات ====================
+
+    // التحقق من أن المستخدم مسجّل الدخول
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // جلب بيانات المستخدم من مجموعة users
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // التحقق من أن المستخدم مسؤول
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin';
+    }
+
+    // التحقق من أن المستخدم يملك صلاحية معينة
+    function hasPermission(perm) {
+      return isAuthenticated() && 
+        (getUserData().permissions.hasAny(['all']) || getUserData().permissions.hasAny([perm]));
+    }
+
+    // التحقق من أن المستخدم نشط
+    function isActiveUser() {
+      return isAuthenticated() && getUserData().active == true;
+    }
+
+    // ==================== دوال مساعدة للتحقق من البيانات ====================
+
+    // التحقق من أن الحقل نص غير فارغ
+    function isNonEmptyString(field) {
+      return field is string && field.size() > 0;
+    }
+
+    // التحقق من أن الحقل رقم موجب
+    function isPositiveNumber(field) {
+      return field is number && field >= 0;
+    }
+
+    // التحقق من أن الحقل رقم صحيح
+    function isValidNumber(field) {
+      return field is number;
+    }
+
+    // التحقق من أن التاريخ بصيغة نصية صحيحة
+    function isValidDateString(field) {
+      return field is string && field.size() > 0;
+    }
+
+    // التحقق من حجم المستند
+    function isReasonableSize() {
+      return request.resource.data.keys().size() <= 50;
+    }
+
+    // ==================== المنتجات ====================
+    match /products/{productId} {
+      // القراءة: أي مستخدم مصادق ونشط
+      allow read: if isActiveUser();
+
+      // الإنشاء والتعديل: يتطلب صلاحية "products"
+      allow create, update: if hasPermission('products')
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && isNonEmptyString(request.resource.data.category)
+        && isValidNumber(request.resource.data.quantity)
+        && isPositiveNumber(request.resource.data.wholesalePrice)
+        && isPositiveNumber(request.resource.data.retailPrice)
+        && isValidNumber(request.resource.data.reorderLevel)
+        && request.resource.data.barcode is string
+        && isValidDateString(request.resource.data.createdAt);
+
+      // الحذف: المسؤول فقط
+      allow delete: if isAdmin();
+    }
+
+    // ==================== المبيعات ====================
+    match /sales/{saleId} {
+      // القراءة: أي مستخدم مصادق ونشط
+      allow read: if isActiveUser();
+
+      // الإنشاء: يتطلب صلاحية "sales"
+      allow create: if hasPermission('sales')
+        && isReasonableSize()
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && isValidNumber(request.resource.data.subtotal)
+        && isValidNumber(request.resource.data.total)
+        && isValidNumber(request.resource.data.paid)
+        && isValidNumber(request.resource.data.remaining)
+        && request.resource.data.customerName is string
+        && isNonEmptyString(request.resource.data.cashierId)
+        && isNonEmptyString(request.resource.data.cashierName)
+        && isValidDateString(request.resource.data.createdAt)
+        && request.resource.data.paymentMethod in ['cash', 'card', 'transfer', 'multiple'];
+
+      // لا يُسمح بتعديل المبيعات — الحفاظ على سلامة البيانات المالية
+      allow update: if false;
+
+      // الحذف: المسؤول فقط
+      allow delete: if isAdmin();
+    }
+
+    // ==================== المشتريات ====================
+    match /purchases/{purchaseId} {
+      allow read: if isActiveUser();
+
+      allow create: if hasPermission('purchases')
+        && isReasonableSize()
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && isNonEmptyString(request.resource.data.supplierId)
+        && isNonEmptyString(request.resource.data.supplierName)
+        && isValidNumber(request.resource.data.subtotal)
+        && isValidNumber(request.resource.data.total)
+        && isValidNumber(request.resource.data.paid)
+        && isValidNumber(request.resource.data.remaining)
+        && isValidDateString(request.resource.data.createdAt)
+        && request.resource.data.paymentMethod in ['cash', 'card', 'transfer', 'credit'];
+
+      // لا يُسمح بتعديل المشتريات
+      allow update: if false;
+
+      // الحذف: المسؤول فقط
+      allow delete: if isAdmin();
+    }
+
+    // ==================== العملاء ====================
+    match /customers/{customerId} {
+      allow read: if isActiveUser();
+
+      allow create, update: if hasPermission('customers')
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.phone is string
+        && request.resource.data.customerType in ['retail', 'wholesale', 'vip']
+        && isValidNumber(request.resource.data.balance)
+        && isValidNumber(request.resource.data.loyaltyPoints)
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if isAdmin();
+    }
+
+    // ==================== الموردين ====================
+    match /suppliers/{supplierId} {
+      allow read: if isActiveUser();
+
+      allow create, update: if hasPermission('suppliers')
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.phone is string
+        && isValidNumber(request.resource.data.balance)
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if isAdmin();
+    }
+
+    // ==================== المصروفات ====================
+    match /expenses/{expenseId} {
+      allow read: if isActiveUser();
+
+      allow create, update: if hasPermission('expenses')
+        && isReasonableSize()
+        && request.resource.data.type in ['rent', 'salary', 'utilities', 'maintenance', 'supplies', 'marketing', 'other']
+        && isPositiveNumber(request.resource.data.amount)
+        && request.resource.data.amount > 0
+        && isNonEmptyString(request.resource.data.description)
+        && isValidDateString(request.resource.data.date)
+        && isNonEmptyString(request.resource.data.createdBy);
+
+      allow delete: if isAdmin();
+    }
+
+    // ==================== الديون ====================
+    match /debts/{debtId} {
+      allow read: if isActiveUser();
+
+      allow create, update: if hasPermission('debts')
+        && isReasonableSize()
+        && request.resource.data.type in ['customer', 'supplier']
+        && isNonEmptyString(request.resource.data.personId)
+        && isNonEmptyString(request.resource.data.personName)
+        && isValidNumber(request.resource.data.amount)
+        && isValidNumber(request.resource.data.paid)
+        && isValidNumber(request.resource.data.remaining)
+        && request.resource.data.status in ['pending', 'partial', 'paid']
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if isAdmin();
+    }
+
+    // ==================== التالفات ====================
+    match /damages/{damageId} {
+      allow read: if isActiveUser();
+
+      // الكتابة: المسؤول فقط
+      allow create: if isAdmin()
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.productId)
+        && isNonEmptyString(request.resource.data.productName)
+        && isValidNumber(request.resource.data.quantity)
+        && request.resource.data.quantity > 0
+        && isPositiveNumber(request.resource.data.costPrice)
+        && request.resource.data.reason in ['expired', 'damaged', 'lost']
+        && isValidDateString(request.resource.data.date)
+        && isNonEmptyString(request.resource.data.createdBy);
+
+      // لا يُسمح بتعديل سجلات التلف
+      allow update: if false;
+
+      allow delete: if isAdmin();
+    }
+
+    // ==================== المناديب ====================
+    match /representatives/{repId} {
+      allow read: if isActiveUser();
+
+      // الكتابة: المسؤول فقط
+      allow write: if isAdmin()
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.phone is string
+        && isValidNumber(request.resource.data.commissionRate)
+        && request.resource.data.commissionRate >= 0
+        && request.resource.data.commissionRate <= 100
+        && isValidNumber(request.resource.data.balance)
+        && request.resource.data.active is bool
+        && isValidDateString(request.resource.data.createdAt);
+    }
+
+    // ==================== المستخدمين ====================
+    match /users/{userId} {
+      // القراءة: أي مستخدم مصادق (لازم لتسجيل الدخول والتحقق من الصلاحيات)
+      allow read: if isAuthenticated();
+
+      // الكتابة: المسؤول فقط
+      allow write: if isAdmin()
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && isNonEmptyString(request.resource.data.username)
+        && request.resource.data.role in ['admin', 'manager', 'cashier', 'representative']
+        && request.resource.data.active is bool
+        && request.resource.data.permissions is list
+        && isValidDateString(request.resource.data.createdAt);
+    }
+
+    // ==================== التصنيفات ====================
+    match /categories/{catId} {
+      allow read: if isActiveUser();
+
+      allow write: if (hasPermission('products') || isAdmin())
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.description is string;
+    }
+
+    // ==================== سجل المراجعة ====================
+    match /auditLogs/{logId} {
+      // القراءة: المسؤول فقط
+      allow read: if isAdmin();
+
+      // الإنشاء: أي مستخدم مصادق (لتسجيل الأحداث)
+      allow create: if isAuthenticated()
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.action)
+        && isNonEmptyString(request.resource.data.entityType)
+        && isNonEmptyString(request.resource.data.userId)
+        && isValidDateString(request.resource.data.createdAt);
+
+      // لا يُسمح بتعديل أو حذف سجلات المراجعة نهائياً
+      allow update, delete: if false;
+    }
+
+    // ==================== إعدادات النظام ====================
+    match /system/{docId} {
+      allow read: if isActiveUser();
+
+      // التعديل: المسؤول فقط
+      allow create, update: if isAdmin() && isReasonableSize();
+
+      // منع حذف إعدادات النظام نهائياً
+      allow delete: if false;
+    }
+
+    // ==================== معاملات نقاط الولاء ====================
+    match /loyaltyTransactions/{transId} {
+      allow read: if isActiveUser();
+
+      // الإنشاء: أي مستخدم مصادق
+      allow create: if isAuthenticated()
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.customerId)
+        && request.resource.data.type in ['earn', 'redeem']
+        && isValidNumber(request.resource.data.points)
+        && request.resource.data.points > 0
+        && isNonEmptyString(request.resource.data.description)
+        && isValidDateString(request.resource.data.createdAt);
+
+      // لا يُسمح بتعديل أو حذف معاملات الولاء
+      allow update, delete: if false;
+    }
+
+    // ==================== الفروع ====================
+    match /branches/{branchId} {
+      allow read: if isActiveUser();
+
+      allow write: if isAdmin()
+        && isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.active is bool;
+    }
+
+    // ==================== قواعد التراخيص المركزية ولوحة المالك ====================
+    match /licenses/{licenseId} {
+      allow read, write: if true;
+    }
+
+    match /plans/{planId} {
+      allow read, write: if true;
+    }
+
+    match /config/{docId} {
+      allow read, write: if true;
+    }
+
+    // ==================== رفض أي مجموعة غير معرّفة ====================
+    // لا توجد قاعدة شاملة — أي مجموعة غير مذكورة أعلاه مرفوضة تلقائياً بواسطة Firestore
+  }
+}

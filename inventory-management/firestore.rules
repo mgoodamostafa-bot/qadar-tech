@@ -1,0 +1,352 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===================================================================
+    // قواعد أمان وسيطة — تتحقق من صحة البيانات بدون مصادقة Firebase Auth
+    // هذه القواعد تعمل مع نظام المصادقة المخصص الحالي
+    // للقواعد الكاملة مع Firebase Auth، راجع: firestore.rules.strict
+    // ===================================================================
+
+    // ==================== دوال مساعدة ====================
+
+    // التحقق من أن الحقل موجود وغير فارغ (نص)
+    function isNonEmptyString(field) {
+      return field is string && field.size() > 0;
+    }
+
+    // التحقق من أن الحقل رقم موجب
+    function isPositiveNumber(field) {
+      return field is number && field >= 0;
+    }
+
+    // التحقق من أن الحقل رقم صحيح
+    function isValidNumber(field) {
+      return field is number;
+    }
+
+    // التحقق من أن التاريخ بصيغة ISO صحيحة (نص غير فارغ)
+    function isValidDateString(field) {
+      return field is string && field.size() > 0;
+    }
+
+    // التحقق من حجم المستند (الحد الأقصى لعدد الحقول)
+    function isReasonableSize() {
+      return request.resource.data.keys().size() <= 50;
+    }
+
+    // ==================== المنتجات ====================
+    match /products/{productId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات المنتج عند الإنشاء أو التعديل
+      allow create, update: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && (request.resource.data.category is string)
+        && isValidNumber(request.resource.data.quantity)
+        && isPositiveNumber(request.resource.data.wholesalePrice)
+        && isPositiveNumber(request.resource.data.retailPrice)
+        && isValidNumber(request.resource.data.reorderLevel)
+        && (request.resource.data.barcode is string)
+        && isValidDateString(request.resource.data.createdAt);
+
+      // السماح بالحذف (المسؤول فقط في القواعد الصارمة)
+      allow delete: if true;
+    }
+
+    // ==================== المبيعات ====================
+    match /sales/{saleId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات عملية البيع
+      allow create: if isReasonableSize()
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && isValidNumber(request.resource.data.subtotal)
+        && isValidNumber(request.resource.data.total)
+        && isValidNumber(request.resource.data.paid)
+        && isValidNumber(request.resource.data.remaining)
+        && request.resource.data.customerName is string
+        && isNonEmptyString(request.resource.data.cashierId)
+        && isNonEmptyString(request.resource.data.cashierName)
+        && isValidDateString(request.resource.data.createdAt)
+        && request.resource.data.paymentMethod in ['cash', 'card', 'transfer', 'multiple'];
+
+      // لا يُسمح بتعديل المبيعات بعد إنشائها (سلامة البيانات)
+      allow update: if false;
+
+      // السماح بالحذف (المسؤول فقط في القواعد الصارمة)
+      allow delete: if true;
+    }
+
+    // ==================== المشتريات ====================
+    match /purchases/{purchaseId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات عملية الشراء
+      allow create: if isReasonableSize()
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && (request.resource.data.supplierId is string)
+        && (request.resource.data.supplierName is string)
+        && isValidNumber(request.resource.data.subtotal)
+        && isValidNumber(request.resource.data.total)
+        && isValidNumber(request.resource.data.paid)
+        && isValidNumber(request.resource.data.remaining)
+        && isValidDateString(request.resource.data.createdAt)
+        && request.resource.data.paymentMethod in ['cash', 'card', 'transfer', 'credit'];
+
+      // لا يُسمح بتعديل المشتريات بعد إنشائها
+      allow update: if false;
+
+      // السماح بالحذف (المسؤول فقط في القواعد الصارمة)
+      allow delete: if true;
+    }
+
+    // ==================== العملاء ====================
+    match /customers/{customerId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات العميل
+      allow create, update: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.phone is string
+        && request.resource.data.customerType in ['retail', 'wholesale', 'vip']
+        && isValidNumber(request.resource.data.balance)
+        && isValidNumber(request.resource.data.loyaltyPoints)
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if true;
+    }
+
+    // ==================== الموردين ====================
+    match /suppliers/{supplierId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات المورد
+      allow create, update: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.phone is string
+        && isValidNumber(request.resource.data.balance)
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if true;
+    }
+
+    // ==================== المصروفات ====================
+    match /expenses/{expenseId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات المصروف
+      allow create, update: if isReasonableSize()
+        && request.resource.data.type in ['rent', 'salary', 'utilities', 'maintenance', 'supplies', 'marketing', 'other']
+        && isPositiveNumber(request.resource.data.amount)
+        && request.resource.data.amount > 0
+        && isNonEmptyString(request.resource.data.description)
+        && isValidDateString(request.resource.data.date)
+        && isNonEmptyString(request.resource.data.createdBy);
+
+      allow delete: if true;
+    }
+
+    // ==================== الديون ====================
+    match /debts/{debtId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات الدين
+      allow create, update: if isReasonableSize()
+        && request.resource.data.type in ['customer', 'supplier']
+        && isNonEmptyString(request.resource.data.personId)
+        && isNonEmptyString(request.resource.data.personName)
+        && isValidNumber(request.resource.data.amount)
+        && isValidNumber(request.resource.data.paid)
+        && isValidNumber(request.resource.data.remaining)
+        && request.resource.data.status in ['pending', 'partial', 'paid']
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if true;
+    }
+
+    // ==================== التالفات ====================
+    match /damages/{damageId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات التلف
+      allow create: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.productId)
+        && isNonEmptyString(request.resource.data.productName)
+        && isValidNumber(request.resource.data.quantity)
+        && request.resource.data.quantity > 0
+        && isPositiveNumber(request.resource.data.costPrice)
+        && request.resource.data.reason in ['expired', 'damaged', 'lost']
+        && isValidDateString(request.resource.data.date)
+        && isNonEmptyString(request.resource.data.createdBy);
+
+      // لا يُسمح بتعديل سجلات التلف
+      allow update: if false;
+
+      allow delete: if true;
+    }
+
+    // ==================== المناديب ====================
+    match /representatives/{repId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات المندوب
+      allow create, update: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.phone is string
+        && isValidNumber(request.resource.data.commissionRate)
+        && request.resource.data.commissionRate >= 0
+        && request.resource.data.commissionRate <= 100
+        && isValidNumber(request.resource.data.balance)
+        && request.resource.data.active is bool
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if true;
+    }
+
+    // ==================== المستخدمين ====================
+    match /users/{userId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات المستخدم
+      allow create, update: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && isNonEmptyString(request.resource.data.username)
+        && request.resource.data.role in ['admin', 'manager', 'cashier', 'representative']
+        && request.resource.data.active is bool
+        && request.resource.data.permissions is list
+        && isValidDateString(request.resource.data.createdAt);
+
+      allow delete: if true;
+    }
+
+    // ==================== التصنيفات ====================
+    match /categories/{catId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات التصنيف
+      allow create, update: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.description is string;
+
+      allow delete: if true;
+    }
+
+    // ==================== سجل المراجعة ====================
+    match /auditLogs/{logId} {
+      allow read: if true;
+
+      // السماح بالإنشاء فقط (سجلات المراجعة لا تُعدّل ولا تُحذف)
+      allow create: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.action)
+        && isNonEmptyString(request.resource.data.entityType)
+        && isNonEmptyString(request.resource.data.userId)
+        && isValidDateString(request.resource.data.createdAt);
+
+      // لا يُسمح بتعديل أو حذف سجلات المراجعة (سلامة البيانات)
+      allow update, delete: if false;
+    }
+
+    // ==================== إعدادات النظام ====================
+    match /system/{docId} {
+      allow read: if true;
+
+      // السماح بالتعديل مع التحقق من الحجم
+      allow create, update: if isReasonableSize();
+
+      // منع حذف إعدادات النظام نهائياً
+      allow delete: if false;
+    }
+
+    // ==================== معاملات نقاط الولاء ====================
+    match /loyaltyTransactions/{transId} {
+      allow read: if true;
+
+      // التحقق من صحة بيانات معاملة الولاء
+      allow create: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.customerId)
+        && request.resource.data.type in ['earn', 'redeem']
+        && isValidNumber(request.resource.data.points)
+        && request.resource.data.points > 0
+        && isNonEmptyString(request.resource.data.description)
+        && isValidDateString(request.resource.data.createdAt);
+
+      // لا يُسمح بتعديل أو حذف معاملات الولاء
+      allow update, delete: if false;
+    }
+
+    // ==================== الفروع ====================
+    match /branches/{branchId} {
+      allow read: if true;
+
+      allow create, update: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.name)
+        && request.resource.data.active is bool;
+
+      allow delete: if true;
+    }
+
+    // ==================== قواعد التراخيص المركزية ولوحة المالك ====================
+    match /licenses/{licenseId} {
+      allow read, write: if true;
+    }
+
+    match /plans/{planId} {
+      allow read, write: if true;
+    }
+
+    match /config/{docId} {
+      allow read, write: if true;
+    }
+
+    // ==================== التسجيلات الذاتية ====================
+    match /registrations/{regId} {
+      // السماح بإنشاء من أي مستخدم (نموذج التسجيل الذاتي)
+      allow create: if isReasonableSize()
+        && isNonEmptyString(request.resource.data.fullName)
+        && isNonEmptyString(request.resource.data.email)
+        && isNonEmptyString(request.resource.data.phone)
+        && isNonEmptyString(request.resource.data.storeName);
+
+      // القراءة والتعديل والحذف – للمالك حاليا
+      allow read, update, delete: if true;
+    }
+
+    // ==================== الإعلانات المركزية ====================
+    match /announcements/{annId} {
+      allow read, write: if true;
+    }
+
+    // ==================== طلبات الدفع ====================
+    match /paymentRequests/{reqId} {
+      // السماح بإنشاء طلب دفع من أي مستخدم
+      allow create: if isReasonableSize();
+      // السماح بالقراءة والتعديل لمدير النظام
+      allow read, update, delete: if true;
+    }
+
+    // ==================== مخزون القواعد ====================
+    match /dbPool/{poolId} {
+      allow read, write: if true;
+    }
+
+    // ==================== بيانات المستأجرين التجريبيين (tenant isolation) ====================
+    // كل مستأجر تجريبي يحصل على مساحة بيانات منفصلة تحت tenants/{tenantId}
+    match /tenants/{tenantId}/{document=**} {
+      allow read, write: if true;
+    }
+
+    // ==================== مجموعات مضافة حديثاً ====================
+    match /returns/{docId} { allow read, write: if true; }
+    match /attendance/{docId} { allow read, write: if true; }
+    match /cashierShifts/{docId} { allow read, write: if true; }
+    match /journal/{docId} { allow read, write: if true; }
+    match /accounts/{docId} { allow read, write: if true; }
+    match /stockTransfers/{docId} { allow read, write: if true; }
+
+    // ==================== رفض أي مجموعة غير معرّفة ====================
+    // ملاحظة: لا توجد قاعدة شاملة — أي مجموعة غير مذكورة أعلاه مرفوضة تلقائياً
+  }
+}

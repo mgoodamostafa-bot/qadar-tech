@@ -1,0 +1,31 @@
+# Dependency directories
+node_modules/
+.pnpm-store/
+pnpm-lock.yaml
+package-lock.json
+
+# Build directories
+dist/
+dist-ssr/
+.firebase/
+
+# Local env files and secrets
+.env
+.env.local
+.env.*.local
+serviceAccountKey.json
+auth_info_baileys_*/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+
+# Temporary files
+scratch/
+*.log

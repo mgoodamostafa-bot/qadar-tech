@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap');
+
+/* Import our Design System */
+@import "./styles/tokens.css";
+@import "./styles/animations.css";
+@import "./styles/components.css";
+@import "./styles/register-page.css";
+@import "./styles/owner-dashboard.css";
+@import "./styles/login.css";
+@import "./styles/landing.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  * {
+    font-family: 'Cairo', 'Rubik', system-ui, sans-serif;
+  }
+
+  html {
+    direction: rtl;
+  }
+
+  body {
+    font-family: 'Cairo', 'Rubik', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+  }
+
+  /* Arabic number styling */
+  input[type="number"], .tabular-nums {
+    font-family: 'Rubik', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Print styles */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    #receipt-content {
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Smooth transitions */
+  .transition-smooth {
+    transition: all 0.2s ease-in-out;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+img {
+  object-position: top;
+}
+
+.fixed {
+  position: fixed;
+}

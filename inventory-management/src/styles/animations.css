@@ -1,0 +1,601 @@
+/* ============================================================
+   animations.css — Inventory Management System Animations
+   Comprehensive animation library for RTL Arabic UI
+   ============================================================ */
+
+/* ----------------------------------------------------------
+   CSS Custom Properties — Timing & Easing
+   ---------------------------------------------------------- */
+:root {
+  /* Easing curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+  /* Durations */
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 700ms;
+
+  /* Animation fill */
+  --fill-both: both;
+}
+
+
+/* ==========================================================
+   1. PAGE TRANSITION ANIMATIONS
+   ========================================================== */
+
+/* --- fadeIn: fade in with slight upward movement --- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- fadeOut: fade out --- */
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* --- slideUp: slide up from bottom --- */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- slideDown: slide down from top --- */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- slideRight: slide from left to right (RTL aware) ---
+   In RTL layout, logical "start" is on the right.
+   slideRight enters from the inline-start (right in RTL). */
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+[dir="rtl"] .animate-slide-right,
+:root[dir="rtl"] .animate-slide-right {
+  animation-name: slideRight-rtl;
+}
+
+@keyframes slideRight-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* --- slideLeft: slide from right to left (RTL aware) ---
+   In RTL layout, this enters from the inline-end (left in RTL). */
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+[dir="rtl"] .animate-slide-left,
+:root[dir="rtl"] .animate-slide-left {
+  animation-name: slideLeft-rtl;
+}
+
+@keyframes slideLeft-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+/* ==========================================================
+   2. SCALE ANIMATIONS
+   ========================================================== */
+
+/* --- scaleIn: scale from 0.95 to 1 with fade --- */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- scaleOut: scale from 1 to 0.95 with fade --- */
+@keyframes scaleOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* --- popIn: bouncy scale in (0 → 1.05 → 1) --- */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+/* ==========================================================
+   3. LOADING ANIMATIONS
+   ========================================================== */
+
+/* --- skeletonPulse: shimmer effect for skeleton loading --- */
+@keyframes skeletonPulse {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-pulse {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.8s var(--ease-in-out-cubic) infinite;
+}
+
+[dir="rtl"] .skeleton-pulse {
+  background: linear-gradient(
+    -90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* --- spinnerRotate: smooth rotation for spinners --- */
+@keyframes spinnerRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- dotBounce: bouncing dots loader --- */
+@keyframes dotBounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.6);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dot-bounce {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot-bounce > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: dotBounce 1.4s var(--ease-in-out-cubic) infinite;
+}
+
+.dot-bounce > span:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.dot-bounce > span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.dot-bounce > span:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+
+/* ==========================================================
+   4. DATA ANIMATIONS
+   ========================================================== */
+
+/* --- counterUp: for number counters (opacity animation) --- */
+@keyframes counterUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- progressFill: for progress bars (width from 0) --- */
+@keyframes progressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: var(--progress-target, 100%);
+  }
+}
+
+/* --- chartDraw: for chart line drawing (stroke-dashoffset) --- */
+@keyframes chartDraw {
+  from {
+    stroke-dashoffset: var(--chart-dash-length, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* --- barGrow: for bar chart growth (scaleY from 0) --- */
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-bar-grow {
+  transform-origin: bottom center;
+}
+
+
+/* ==========================================================
+   5. MICRO-INTERACTIONS
+   ========================================================== */
+
+/* --- buttonPress: subtle scale down on press --- */
+@keyframes buttonPress {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.button-press:active {
+  animation: buttonPress var(--duration-fast) var(--ease-out-quart);
+}
+
+/* --- hoverLift: slight translateY on hover --- */
+@keyframes hoverLift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+.hover-lift {
+  transition: transform var(--duration-normal) var(--ease-out-expo),
+              box-shadow var(--duration-normal) var(--ease-out-expo);
+}
+
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* --- shake: shake animation for errors --- */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  50%,
+  90% {
+    transform: translateX(-4px);
+  }
+  30%,
+  70% {
+    transform: translateX(4px);
+  }
+}
+
+/* --- pulse: gentle pulse for notifications --- */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.04);
+  }
+}
+
+/* --- ripple: material-style ripple effect --- */
+@keyframes ripple {
+  from {
+    opacity: 0.5;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0);
+}
+
+.ripple-container:active::after {
+  animation: ripple var(--duration-slow) var(--ease-out-expo) forwards;
+}
+
+
+/* ==========================================================
+   6. STAGGER ANIMATION
+   ========================================================== */
+
+/* Staggered child appearance with nth-child delays
+   Usage: <div class="stagger-children"> ... up to 12 children ... </div> */
+
+.stagger-children > * {
+  opacity: 0;
+  animation: fadeIn var(--duration-normal) var(--ease-out-expo) forwards;
+}
+
+.stagger-children > *:nth-child(1)  { animation-delay: 0ms;   }
+.stagger-children > *:nth-child(2)  { animation-delay: 50ms;  }
+.stagger-children > *:nth-child(3)  { animation-delay: 100ms; }
+.stagger-children > *:nth-child(4)  { animation-delay: 150ms; }
+.stagger-children > *:nth-child(5)  { animation-delay: 200ms; }
+.stagger-children > *:nth-child(6)  { animation-delay: 250ms; }
+.stagger-children > *:nth-child(7)  { animation-delay: 300ms; }
+.stagger-children > *:nth-child(8)  { animation-delay: 350ms; }
+.stagger-children > *:nth-child(9)  { animation-delay: 400ms; }
+.stagger-children > *:nth-child(10) { animation-delay: 450ms; }
+.stagger-children > *:nth-child(11) { animation-delay: 500ms; }
+.stagger-children > *:nth-child(12) { animation-delay: 550ms; }
+
+
+/* ==========================================================
+   7. UTILITY CLASSES
+   ========================================================== */
+
+/* --- Animation name utilities --- */
+.animate-fade-in {
+  animation: fadeIn var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-fade-out {
+  animation: fadeOut var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-slide-up {
+  animation: slideUp var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-slide-down {
+  animation: slideDown var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-slide-right {
+  animation: slideRight var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-slide-left {
+  animation: slideLeft var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-scale-in {
+  animation: scaleIn var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-scale-out {
+  animation: scaleOut var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-pop-in {
+  animation: popIn var(--duration-slow) var(--ease-spring) var(--fill-both);
+}
+
+.animate-spinner {
+  animation: spinnerRotate 0.8s linear infinite;
+}
+
+.animate-counter-up {
+  animation: counterUp var(--duration-normal) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-progress-fill {
+  animation: progressFill var(--duration-slower) var(--ease-out-expo) var(--fill-both);
+}
+
+.animate-chart-draw {
+  animation: chartDraw 1.2s var(--ease-out-quart) var(--fill-both);
+}
+
+.animate-bar-grow {
+  animation: barGrow var(--duration-slow) var(--ease-out-expo) var(--fill-both);
+  transform-origin: bottom center;
+}
+
+.animate-shake {
+  animation: shake var(--duration-slow) var(--ease-out-expo);
+}
+
+.animate-pulse {
+  animation: pulse 2s var(--ease-in-out-cubic) infinite;
+}
+
+.animate-ripple {
+  animation: ripple var(--duration-slow) var(--ease-out-expo) forwards;
+}
+
+/* --- Delay utilities --- */
+.animate-delay-100 {
+  animation-delay: 100ms;
+}
+
+.animate-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animate-delay-300 {
+  animation-delay: 300ms;
+}
+
+.animate-delay-400 {
+  animation-delay: 400ms;
+}
+
+.animate-delay-500 {
+  animation-delay: 500ms;
+}
+
+/* --- Duration utilities --- */
+.animate-duration-fast {
+  animation-duration: var(--duration-fast); /* 150ms */
+}
+
+.animate-duration-normal {
+  animation-duration: var(--duration-normal); /* 300ms */
+}
+
+.animate-duration-slow {
+  animation-duration: var(--duration-slow); /* 500ms */
+}
+
+
+/* ==========================================================
+   ACCESSIBILITY — Reduced Motion
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Disable all non-essential animations */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Reset stagger children — show immediately */
+  .stagger-children > * {
+    opacity: 1;
+    animation: none;
+  }
+
+  /* Disable hover lift movement */
+  .hover-lift:hover {
+    transform: none;
+  }
+
+  /* Keep spinner functional but simplified */
+  .animate-spinner {
+    animation: spinnerRotate 1.5s linear infinite !important;
+  }
+
+  /* Keep skeleton pulse for content indication (slowed) */
+  .skeleton-pulse {
+    animation: skeletonPulse 3s var(--ease-in-out-cubic) infinite !important;
+  }
+}

@@ -1,0 +1,20 @@
+# ============================================================
+#  Qedar Tech — Cloudflare Worker Configuration
+# ============================================================
+#  
+#  خطوات التشغيل:
+#  1. npm install -g wrangler
+#  2. wrangler login
+#  3. cd cloudflare-worker
+#  4. wrangler deploy
+#
+
+name = "qedar-subdomain-proxy"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+# Route: يتفعل على أي subdomain من qedar.tech
+# ملاحظة: لازم تضيف الـ route من Cloudflare Dashboard أو هنا
+routes = [
+  { pattern = "*.qedar.tech/*", zone_name = "qedar.tech" }
+]
